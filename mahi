@@ -1,1 +1,377 @@
-rkghfkjlghjknhkjlgnhgkjl
+# AWS DevOps 5+ Years Experience — Real-Time Interview Scenarios & Answers
+
+## 1. Production Server CPU Suddenly Reaches 100%
+
+### Scenario
+
+Production application becomes slow. Users report timeout issues.
+
+### What You Do
+
+1. Check EC2 metrics in [AWS CloudWatch](https://aws.amazon.com/cloudwatch/?utm_source=chatgpt.com)
+2. SSH into server
+3. Run:
+
+```bash id="5f9jv7"
+top
+```
+
+or
+
+```bash id="fdw6cw"
+htop
+```
+
+4. Identify high CPU process
+5. Check logs
+6. Scale application if needed
+
+### Real-Time Answer
+
+> In one project, CPU suddenly increased due to a memory leak in a Java microservice. I checked CloudWatch metrics and application logs, identified a stuck thread issue, restarted the pod temporarily, and then implemented HPA autoscaling in Kubernetes. Later developers fixed the memory leak permanently.
+
+---
+
+# 2. Deployment Failed in Production
+
+### Scenario
+
+Jenkins deployment pipeline failed during release.
+
+### Steps
+
+* Check Jenkins console logs
+* Verify Docker image build
+* Check Kubernetes rollout status
+
+```bash id="e5gq5x"
+kubectl rollout status deployment/app
+```
+
+* Roll back if needed
+
+```bash id="u1rzgh"
+kubectl rollout undo deployment/app
+```
+
+### Real-Time Answer
+
+> During a production deployment, one release failed because of an incorrect environment variable in Kubernetes ConfigMap. I immediately rolled back using kubectl rollout undo, fixed the configuration in Git, and redeployed through Jenkins pipeline.
+
+---
+
+# 3. Website Down After SSL Certificate Expired
+
+### Scenario
+
+Users getting HTTPS certificate warning.
+
+### Solution
+
+* Check expiry:
+
+```bash id="qkj11v"
+openssl s_client -connect domain.com:443
+```
+
+* Renew via:
+
+  * Let's Encrypt
+  * AWS ACM
+
+### Real-Time Answer
+
+> One night production traffic stopped because SSL expired on the load balancer. I renewed the certificate in AWS ACM, attached it to ALB, and automated future renewals with monitoring alerts.
+
+---
+
+# 4. Kubernetes Pod CrashLoopBackOff
+
+### Common Reasons
+
+* Wrong environment variables
+* Application crash
+* Database connection failure
+* Memory issue
+
+### Debugging
+
+```bash id="9f3bsa"
+kubectl describe pod pod-name
+```
+
+```bash id="q6b4mx"
+kubectl logs pod-name
+```
+
+### Real-Time Answer
+
+> A payment service pod continuously restarted with CrashLoopBackOff. Logs showed database authentication failure after password rotation. I updated Kubernetes Secret and restarted deployment successfully.
+
+---
+
+# 5. Terraform State File Corruption
+
+### Scenario
+
+Terraform apply failed because of state conflict.
+
+### Solution
+
+* Use remote backend:
+
+  * S3 bucket
+  * DynamoDB locking
+
+### Commands
+
+```bash id="3m7mff"
+terraform init
+terraform refresh
+```
+
+### Real-Time Answer
+
+> In one project multiple engineers executed Terraform simultaneously causing state corruption. I migrated the backend to S3 with DynamoDB locking to prevent concurrent modifications.
+
+---
+
+# 6. Disk Space Full in Linux Server
+
+### Investigation
+
+```bash id="9d0tcu"
+df -h
+```
+
+```bash id="0bm7v7"
+du -sh /*
+```
+
+### Common Causes
+
+* Old logs
+* Docker images
+* Core dumps
+
+### Cleanup
+
+```bash id="ag60hm"
+docker system prune -a
+```
+
+### Real-Time Answer
+
+> A production EC2 instance became unavailable due to disk full issue caused by old Docker images and logs. I cleaned unused images, implemented logrotate, and configured CloudWatch alerts for disk utilization.
+
+---
+
+# 7. CI/CD Pipeline Design Question
+
+### Typical Flow
+
+GitHub → Jenkins → Docker Build → ECR → EKS Deployment
+
+Tools:
+
+* GitHub
+* Jenkins
+* Docker
+* Amazon Elastic Kubernetes Service
+* Amazon Elastic Container Registry
+
+### Real-Time Answer
+
+> I designed CI/CD pipelines using Jenkins integrated with GitHub webhooks. After code commit, Jenkins builds Docker images, pushes them to ECR, and deploys automatically to EKS using Helm charts.
+
+---
+
+# 8. Database Connectivity Issue From Application
+
+### Troubleshooting
+
+* Check Security Groups
+* Check NACLs
+* Verify DB endpoint
+* Test telnet/netcat
+
+```bash id="p5ec2h"
+telnet db-host 3306
+```
+
+### Real-Time Answer
+
+> An application suddenly lost DB connectivity after VPC security group modification. I verified inbound rules for port 3306 and restored connectivity immediately.
+
+---
+
+# 9. How Do You Handle Zero Downtime Deployment?
+
+### Methods
+
+* Rolling updates
+* Blue-Green deployment
+* Canary deployment
+
+### Kubernetes Example
+
+```bash id="lwyjlwm"
+kubectl rollout restart deployment app
+```
+
+### Real-Time Answer
+
+> We implemented rolling deployments in EKS with readiness and liveness probes to ensure zero downtime during releases.
+
+---
+
+# 10. AWS Cost Optimization Scenario
+
+### Actions Taken
+
+* Reserved Instances
+* Auto Scaling
+* Spot Instances
+* Delete unused EBS volumes
+* S3 lifecycle policies
+
+### Real-Time Answer
+
+> I reduced AWS infrastructure cost by nearly 30% using Spot Instances for non-production workloads and enabling auto-scaling policies based on CPU utilization.
+
+---
+
+# 11. Jenkins Pipeline Stuck
+
+### Debugging
+
+* Check executor availability
+* Disk space
+* Jenkins agent status
+* Plugin compatibility
+
+### Real-Time Answer
+
+> Jenkins builds were stuck because worker nodes ran out of disk space. I cleaned workspace data and implemented periodic cleanup automation.
+
+---
+
+# 12. Explain Blue-Green Deployment
+
+## Concept
+
+Two environments:
+
+* Blue → current production
+* Green → new version
+
+Traffic switches after validation.
+
+### Benefits
+
+* Zero downtime
+* Easy rollback
+
+---
+
+# 13. Difference Between Docker and Kubernetes
+
+| Docker             | Kubernetes              |
+| ------------------ | ----------------------- |
+| Container platform | Container orchestration |
+| Runs containers    | Manages containers      |
+| Single host        | Multi-node cluster      |
+
+---
+
+# 14. How Do You Secure Kubernetes?
+
+### Best Practices
+
+* RBAC
+* Network Policies
+* Secrets Management
+* IAM roles
+* Pod Security Policies
+* Image scanning
+
+### Real-Time Answer
+
+> I implemented RBAC and IAM roles for service accounts in EKS to restrict unnecessary cluster permissions.
+
+---
+
+# 15. Monitoring & Logging Stack
+
+### Common Stack
+
+* Prometheus
+* Grafana
+* ELK Stack
+* CloudWatch
+
+### Real-Time Answer
+
+> We used Prometheus and Grafana for Kubernetes monitoring and centralized logs using ELK stack integrated with Fluentd.
+
+---
+
+# Frequently Asked 5+ Years AWS DevOps Topics
+
+## AWS
+
+* VPC
+* IAM
+* EC2
+* S3
+* Route53
+* ALB/NLB
+* Auto Scaling
+* CloudFront
+* Lambda
+* EKS/ECS
+
+## DevOps Tools
+
+* Jenkins
+* GitHub Actions
+* Docker
+* Kubernetes
+* Terraform
+* Ansible
+
+## Linux
+
+* Process management
+* Networking
+* Shell scripting
+* Disk management
+
+## Monitoring
+
+* Prometheus
+* Grafana
+* CloudWatch
+
+---
+
+# Important Interview Tip
+
+For 5+ years interviews:
+
+* Speak in **real production scenarios**
+* Mention:
+
+  * issue
+  * impact
+  * troubleshooting
+  * solution
+  * prevention
+
+Interviewers care more about:
+
+* debugging ability
+* ownership
+* production handling
+  than theoretical definitions.
+
